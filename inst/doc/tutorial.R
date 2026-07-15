@@ -107,19 +107,20 @@ phi_seq <- c(6, 8, 9)
 par_grid <- list(tau = alfa_seq, phi = phi_seq)
 
 ## ----results=F----------------------------------------------------------------
-out <- spFFBS::spFFBS(Y = Y, G = G, P = P, D = D,
-                      grid = par_grid, 
+out <- spFFBS::spFFBS(Y = Y, X = X[,,1:tmax], D = D,
+                      grid = par_grid,
                       prior = prior,
                       L = 200,
-                      do_BS = T, 
-                      do_forecast = T, 
+                      do_BS = TRUE,
+                      do_forecast = TRUE,
                       tnew = tnew,
-                      do_spatial = T,
+                      X_all = X,
+                      do_spatial = TRUE,
                       spatial = list(crd = crd,
                                      crdtilde = crdtilde,
-                                     Xtilde = Xtilde,
+                                     Xtilde = Xtilde[,,tmax+tnew],
                                      t = tmax+tnew),
-                      num_threads = 1)
+                      n_threads = 1)
 
 ## -----------------------------------------------------------------------------
 theta_post <- sapply(1:tmax, function(t){ out$BS[[t]] }, simplify = "array")
@@ -278,7 +279,7 @@ legend(x = grconvertX(0.88, from = "ndc"),
 par(oldpar)
 
 ## -----------------------------------------------------------------------------
-Y_pred <- sapply(1:L, function(l){out$spatial[[1]][[l]][1:u,]}, simplify = "array")
+Y_pred <- out$spatial[[1]]$Y
 
 ## ----echo=F, fig.dim = c(7.25, 6)---------------------------------------------
 plot_rows <- list()
